@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lara &amp; Breno — Álbum do Casal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Elegant Serif, Handwritten Script, Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;700&family=Inter:wght@300;400;500;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================
+       THEME & TYPOGRAPHY VARIABLES
+       ============================ */
+    :root {
+      --bg-burgundy-dark: #16040b;
+      --bg-burgundy-mid: #320c1b;
+      --bg-burgundy-glow: #4e152b;
+      --gold: #d9b46c;
+      --gold-light: #f3d99c;
+      --gold-dark: #9c7634;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 42%, var(--bg-burgundy-glow) 0%, var(--bg-burgundy-mid) 48%, var(--bg-burgundy-dark) 100%);
+      color: #fdf6f0;
+      user-select: none;
+    }
+
+    .font-serif-elegant { font-family: 'Cormorant Garamond', serif; }
+    .font-script { font-family: 'Dancing Script', cursive; }
+    .font-hand { font-family: 'Kalam', cursive; }
+
+    /* ============================
+       ALBUM BOOK STAGE & TRANSITIONS
+       ============================ */
+    .album-stage {
+      perspective: 1600px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+
+    .book-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: min(74vh, 660px);
+      min-height: 460px;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow:
+        -10px 0 22px rgba(0,0,0,0.45),
+        0 24px 60px rgba(0,0,0,0.72),
+        inset 0 0 0 1px rgba(255,255,255,0.12);
+      overflow: hidden;
+      background: #0d1628;
+    }
+
+    .page-spine-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 18px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.08) 28%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .album-page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: left center;
+      transform: rotateY(-14deg) translateX(28px) scale(0.97);
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .album-page.prev-out {
+      transform: rotateY(12deg) translateX(-28px) scale(0.97);
+      opacity: 0;
+    }
+
+    .album-page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: rotateY(0deg) translateX(0) scale(1);
+      z-index: 10;
+    }
+
+    /* ============================
+       UPLOADABLE PHOTO FRAMES
+       ============================ */
+    .photo-slot {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      background: linear-gradient(135deg, #3b2634 0%, #6d4050 55%, #b8828d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+
+    .photo-slot:hover {
+      filter: brightness(1.06);
+    }
+
+    .photo-slot img.uploaded-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .photo-slot .slot-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      color: rgba(255, 245, 240, 0.85);
+      padding: 6px;
+      z-index: 1;
+    }
+
+    .photo-slot.has-photo .slot-placeholder {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle film/linen grain overlays */
+    .linen-texture {
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 4px);
+    }
+
+    .chalk-texture {
+      background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Polaroid styling */
+    .polaroid {
+      background: #faf6ee;
+      padding: 6px 6px 22px 6px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.42);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 48px;
+      height: 15px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(173, 201, 224, 0.72),
+        rgba(173, 201, 224, 0.72) 5px,
+        rgba(220, 235, 247, 0.6) 5px,
+        rgba(220, 235, 247, 0.6) 9px
+      );
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+      z-index: 5;
+    }
+
+    .polaroid-tape.pink {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(232, 162, 179, 0.78),
+        rgba(232, 162, 179, 0.78) 5px,
+        rgba(248, 214, 222, 0.65) 5px,
+        rgba(248, 214, 222, 0.65) 9px
+      );
+    }
+
+    /* Page 7: B&W polaroid filter */
+    .bw-filter img.uploaded-photo {
+      filter: grayscale(100%) contrast(1.08);
+    }
+
+    /* Page 8: Vinyl record spin animation */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-disc {
+      animation: spinVinyl 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+
+    .tonearm {
+      transform-origin: 82% 16%;
+      transform: rotate(-16deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tonearm.playing {
+      transform: rotate(4deg);
+    }
+
+    /* Page 10: Padlock & key animations */
+    .padlock-shackle {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 50% 100%;
+    }
+    .padlock-unlocked .padlock-shackle {
+      transform: translateY(-10px);
+    }
+
+    @keyframes throwKey {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      30%  { transform: translate(-45px, -68px) rotate(-140deg) scale(0.95); opacity: 1; }
+      70%  { transform: translate(-75px, 12px) rotate(-320deg) scale(0.65); opacity: 0.9; }
+      100% { transform: translate(-80px, 64px) rotate(-420deg) scale(0.25); opacity: 0; }
+    }
+
+    .key-throwing {
+      animation: throwKey 1.15s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes splashRing {
+      0% { transform: scale(0.2); opacity: 0.95; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .splash-effect {
+      animation: splashRing 0.9s ease-out forwards;
+    }
+
+    /* Fairy lights glow */
+    @keyframes twinkleLight {
+      0%, 100% { opacity: 0.65; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .fairy-bulb {
+      animation: twinkleLight 2.4s ease-in-out infinite;
+    }
+
+    /* Signature canvas cursor */
+    #brenoSignature {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Subtle floating heart toast */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
+    }
+    .toast-anim {
+      animation: toastPop 2.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen w-full overflow-hidden">
+
+  <!-- Toast notification -->
+  <div id="toastMsg" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-black/80 border border-amber-200/40 text-amber-100 text-xs shadow-lg pointer-events-none"></div>
+
+  <!-- Hidden shared file input for customizing every photo slot -->
+  <input type="file" id="globalPhotoInput" accept="image/*" class="hidden" />
+  <!-- Hidden audio input for uploading any custom MP3/audio song -->
+  <input type="file" id="globalAudioInput" accept="audio/*,.mp3,.m4a,.wav" class="hidden" />
+  <audio id="customAudioPlayer" class="hidden" preload="metadata"></audio>
+
+  <!-- ============================
+       TOP HEADER BAR
+       ============================ -->
+  <header class="w-full max-w-md mx-auto px-4 pt-3 pb-1 flex flex-col gap-1.5 z-30 shrink-0">
+    <div class="flex items-center justify-between">
+      <button id="btnTopBack" onclick="goToPage(0)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium tracking-wide transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Voltar
+      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="saveAlbumSnapshot()" class="px-3 py-1 rounded-full bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/40 text-[10px] tracking-[0.14em] uppercase text-amber-100 font-medium transition active:scale-95">
+          Salvar Álbum
+        </button>
+        <div class="px-3 py-1 rounded-full border border-dashed border-white/40 text-[10px] tracking-[0.18em] uppercase text-white/85 bg-white/5">
+          Rascunho de Lara
+        </div>
+      </div>
+    </div>
+    <div class="text-center text-xs tracking-wide text-white/90 truncate">
+      <span class="font-medium text-white">Lara &amp; Breno</span>
+      <span class="mx-1.5 text-white/35">—</span>
+      <span id="headerSubtitle" class="text-white/65">álbum do casal</span>
+    </div>
+  </header>
+
+  <!-- ============================
+       CENTER ALBUM STAGE
+       ============================ -->
+  <main class="album-stage flex-1 min-h-0" id="touchStage">
+    <div class="book-frame" id="bookFrame">
+      <div class="page-spine-shadow"></div>
+
+      <!-- =====================================
+           PAGE 1: CAPA (Snowy Winter Cover)
+           ===================================== -->
+      <section class="album-page active linen-texture" data-page="0" data-label="Capa" data-subtitle="álbum do casal"
+        style="background: linear-gradient(180deg, #5d7eb5 0%, #6f91c6 45%, #84a4d4 75%, #9cb6df 100%);">
+        <!-- Falling snow canvas -->
+        <canvas id="snowCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+        <div class="relative z-10 w-full h-full flex flex-col items-center justify-between pt-6 pb-4 px-5 text-center text-white">
+          <!-- Top titles -->
+          <div class="space-y-1.5">
+            <p class="font-serif-elegant italic text-[17px] leading-snug drop-shadow-sm text-white/95">
+              Que todos os nossos Natais<br/>sejam assim: juntinhos.
+            </p>
+            <div class="flex items-center justify-center gap-2 opacity-85 pt-0.5">
+              <span class="h-px w-10 bg-white/50"></span>
+              <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+              <span class="h-px w-10 bg-white/50"></span>
+            </div>
+            <p class="text-[9px] tracking-[0.26em] uppercase text-white/90 font-medium">
+              O álbum da nossa história
+            </p>
+          </div>
+
+          <!-- Center decorative snowy wreath + photo slot -->
+          <div class="relative w-44 h-44 flex items-center justify-center my-1">
+            <svg viewBox="0 0 200 200" class="absolute inset-0 w-full h-full pointer-events-none z-10 drop-shadow-md">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-dasharray="3 4"/>
+              <circle cx="100" cy="100" r="74" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+              <path d="M100 18 C92 8, 82 14, 92 22 C84 26, 86 30, 100 24 C114 30, 116 26, 108 22 C118 14, 108 8, 100 18 Z" fill="#2c4470"/>
+              <g fill="#f0f5ff" opacity="0.92">
+                <circle cx="52" cy="40" r="3"/><circle cx="148" cy="40" r="3"/>
+                <circle cx="24" cy="100" r="3.2"/><circle cx="176" cy="100" r="3.2"/>
+                <circle cx="50" cy="160" r="2.8"/><circle cx="150" cy="160" r="2.8"/>
+                <circle cx="100" cy="180" r="3.2"/>
+              </g>
+              <g fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6">
+                <path d="M62 28 q6 -8 12 0"/><path d="M126 28 q6 -8 12 0"/>
+                <path d="M30 62 q-8 8 0 14"/><path d="M170 62 q8 8 0 14"/>
+                <path d="M30 132 q-6 8 4 12"/><path d="M170 132 q6 8 -4 12"/>
+              </g>
+            </svg>
+            <div class="photo-slot w-[142px] h-[142px] rounded-full border-2 border-white/80 shadow-inner" data-slot="cover" title="Clique para adicionar foto">
+              <div class="slot-placeholder">
+                <svg class="w-6 h-6 opacity-80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V7.5A2.5 2.5 0 015.5 5h2l1.2-1.8h6.6L16.5 5h2A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5z"/><circle cx="12" cy="11.5" r="3"/></svg>
+                <span class="text-[9px] uppercase tracking-wider">Sua foto</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Village silhouettes, lamppost & Christmas tree -->
+          <div class="relative w-full h-36 -mx-5 flex flex-col justify-end">
+            <svg viewBox="0 0 400 155" class="w-full h-full" preserveAspectRatio="xMidYMax slice">
+              <path d="M0 112 Q100 96 210 110 T400 102 L400 155 L0 155 Z" fill="#e8effa"/>
+              <path d="M0 124 Q140 110 260 126 T400 118 L400 155 L0 155 Z" fill="#d3e0f4"/>
+              <g fill="#425d8e">
+                <polygon points="18,108 18,62 46,38 74,62 74,108"/>
+                <polygon points="62,108 62,48 80,26 98,48 98,108"/>
+                <rect x="28" y="72" width="8" height="12" fill="#f7fbff" opacity="0.9"/>
+                <rect x="44" y="72" width="8" height="12" fill="#f7fbff" opacity="0.9"/>
+                <rect x="75" y="54" width="10" height="16" rx="5" fill="#f7fbff" opacity="0.9"/>
+                <path d="M12 64 L46 34 L80 64" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(115,62)">
+                <rect x="-2" y="18" width="4" height="44" fill="#eef4ff"/>
+                <polygon points="-8,18 8,18 5,6 -5,6" fill="#ffffff"/>
+                <circle cx="0" cy="12" r="9" fill="#ffffff" opacity="0.35"/>
+              </g>
+              <g fill="#425d8e" transform="translate(275,28)">
+                <polygon points="48,80 48,26 62,4 76,26 76,80"/>
+                <rect x="59" y="34" width="6" height="12" rx="3" fill="#ffffff"/>
+              </g>
+              <g transform="translate(272,38)">
+                <polygon points="30,0 12,26 48,26" fill="#f5f9ff"/>
+                <polygon points="30,18 6,48 54,48" fill="#f5f9ff"/>
+                <polygon points="30,38 0,74 60,74" fill="#f5f9ff"/>
+                <rect x="25" y="74" width="10" height="10" fill="#425d8e"/>
+                <circle cx="30" cy="-2" r="4" fill="#fff"/>
+                <g fill="#5d7eb5">
+                  <circle cx="24" cy="20" r="2"/><circle cx="36" cy="36" r="2.2"/><circle cx="20" cy="54" r="2.2"/><circle cx="40" cy="60" r="2"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom names, date & picket fence -->
+          <div class="relative w-full -mt-20 pt-2">
+            <h1 class="font-script text-[42px] leading-none text-[#1c2f54] drop-shadow-sm">Lara &amp; Breno</h1>
+            <p class="text-[9px] tracking-[0.28em] uppercase text-[#2c4470] font-semibold mt-1">Desde 05 · 09 · 2025</p>
+            <svg viewBox="0 0 360 32" class="w-full h-7 mt-1.5" preserveAspectRatio="none">
+              <rect x="0" y="13" width="150" height="3" fill="#ffffff"/>
+              <rect x="210" y="13" width="150" height="3" fill="#ffffff"/>
+              <rect x="0" y="23" width="150" height="3" fill="#ffffff"/>
+              <rect x="210" y="23" width="150" height="3" fill="#ffffff"/>
+              <g fill="#ffffff">
+                <polygon points="10,32 10,8 14,3 18,8 18,32"/>
+                <polygon points="28,32 28,8 32,3 36,8 36,32"/>
+                <polygon points="46,32 46,8 50,3 54,8 54,32"/>
+                <polygon points="64,32 64,8 68,3 72,8 72,32"/>
+                <polygon points="82,32 82,8 86,3 90,8 90,32"/>
+                <polygon points="100,32 100,8 104,3 108,8 108,32"/>
+                <polygon points="118,32 118,8 122,3 126,8 126,32"/>
+                <polygon points="136,32 136,8 140,3 144,8 144,32"/>
+                <polygon points="216,32 216,8 220,3 224,8 224,32"/>
+                <polygon points="234,32 234,8 238,3 242,8 242,32"/>
+                <polygon points="252,32 252,8 256,3 260,8 260,32"/>
+                <polygon points="270,32 270,8 274,3 278,8 278,32"/>
+                <polygon points="288,32 288,8 292,3 296,8 296,32"/>
+                <polygon points="306,32 306,8 310,3 314,8 314,32"/>
+                <polygon points="324,32 324,8 328,3 332,8 332,32"/>
+                <polygon points="342,32 342,8 346,3 350,8 350,32"/>
+              </g>
+              <path d="M180 23 c-6-5 -10-9 -10-13 a5 5 0 0 1 10-1 a5 5 0 0 1 10 1 c0 4 -4 8 -10 13z" fill="#2c4470"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 2: O ÁLBUM DE LARA & BRENO
+           ===================================== -->
+      <section class="album-page chalk-texture" data-page="1" data-label="2 de 14" data-subtitle="nosso álbum"
+        style="background: linear-gradient(160deg, #1b2232 0%, #111622 60%, #0d1018 100%);">
+        <div class="relative w-full h-full px-4 py-5 flex flex-col justify-between text-white">
+          <div class="text-center">
+            <p class="font-hand text-xs text-white/80 tracking-wide">o álbum de</p>
+            <h2 class="font-hand text-[38px] leading-none font-bold text-white drop-shadow">
+              Lara <span class="text-[#e7b44b]">&amp;</span> Breno
+            </h2>
+            <div class="w-48 h-0.5 bg-white/75 mx-auto mt-1 rounded-full"></div>
+            <div class="flex items-center justify-center gap-2 mt-2.5">
+              <span class="font-hand text-xs text-white/85">desde 5 de set de</span>
+              <div class="flex items-center gap-0.5 font-serif-elegant font-bold text-lg leading-none">
+                <span class="px-1.5 py-0.5 bg-[#d94d6a] text-white -rotate-6 shadow">2</span>
+                <span class="px-1.5 py-0.5 bg-[#c99e63] text-[#1d150c] rotate-3 shadow">0</span>
+                <span class="px-1.5 py-0.5 bg-[#e6dfd3] text-[#1a1a1a] -rotate-3 shadow">2</span>
+                <span class="px-1.5 py-0.5 bg-[#f4f1ea] text-[#1a1a1a] rotate-6 shadow">5</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative flex-1 my-2">
+            <div class="polaroid absolute top-2 left-2 w-[132px] -rotate-6 z-20">
+              <div class="polaroid-tape"></div>
+              <div class="photo-slot w-full h-[108px]" data-slot="p2_1">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto 1</span></div>
+              </div>
+              <p class="font-hand text-[12px] text-[#222] text-center absolute bottom-1 inset-x-0">a gente</p>
+            </div>
+
+            <div class="polaroid absolute top-0 right-3 w-[114px] rotate-6 z-10">
+              <div class="polaroid-tape pink"></div>
+              <div class="photo-slot w-full h-[90px]" data-slot="p2_2">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto 2</span></div>
+              </div>
+              <p class="text-[11px] text-[#d94d6a] text-center absolute bottom-1 inset-x-0">♥</p>
+            </div>
+            <span class="font-hand text-[13px] text-white/90 absolute top-[118px] right-4 rotate-3 z-30">te amo ↙</span>
+
+            <div class="polaroid absolute bottom-14 left-0 w-[96px] -rotate-6 z-10">
+              <div class="polaroid-tape"></div>
+              <div class="photo-slot w-full h-[78px]" data-slot="p2_3">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto 3</span></div>
+              </div>
+              <p class="text-[10px] text-[#d94d6a] text-center absolute bottom-1 inset-x-0">♥</p>
+            </div>
+
+            <div class="polaroid absolute bottom-8 left-[106px] w-[118px] rotate-2 z-20">
+              <div class="polaroid-tape"></div>
+              <div class="photo-slot w-full h-[96px]" data-slot="p2_4">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto 4</span></div>
+              </div>
+              <p class="font-hand text-[12px] text-[#222] text-center absolute bottom-1 inset-x-0">meu amor</p>
+            </div>
+
+            <div class="polaroid absolute bottom-16 right-1 w-[104px] -rotate-3 z-10">
+              <div class="polaroid-tape"></div>
+              <div class="photo-slot w-full h-[84px]" data-slot="p2_5">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto 5</span></div>
+              </div>
+              <p class="text-[10px] text-[#d94d6a] text-center absolute bottom-1 inset-x-0">♥</p>
+            </div>
+            <span class="font-hand text-[12px] text-white/90 absolute bottom-7 right-2 -rotate-3 z-30">↖ pra sempre</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <svg viewBox="0 0 120 14" class="w-28 h-3 text-white/60">
+              <path d="M2 8 Q35 2 65 9 T118 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4"/>
+            </svg>
+            <button onclick="nextPage()" class="font-hand text-sm text-white/90 hover:text-amber-200 transition flex items-center gap-1">
+              vire a página <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 3: JUNTOS HÁ... (Clock Tower)
+           ===================================== -->
+      <section class="album-page" data-page="2" data-label="3 de 14" data-subtitle="Juntos há..."
+        style="background: linear-gradient(180deg, #4b5d9a 0%, #8b7da8 32%, #d49d98 60%, #e9c29e 78%, #3c3452 100%);">
+        <div class="relative w-full h-full flex flex-col justify-between items-center pt-5 pb-4 px-4 overflow-hidden">
+          <div class="relative flex flex-col items-center w-52">
+            <svg viewBox="0 0 140 52" class="w-32 h-12 -mb-1">
+              <polygon points="70,4 30,26 110,26" fill="#3a436e"/>
+              <rect x="38" y="26" width="64" height="26" fill="#c9ae97"/>
+              <path d="M58 50 L58 34 A12 12 0 0 1 82 34 L82 50 Z" fill="#463a52"/>
+              <path d="M64 44 C64 36 76 36 76 44 L79 47 L61 47 Z" fill="#d9b46c"/>
+            </svg>
+            <div class="w-full rounded-t-sm border-2 border-[#a88d77] bg-gradient-to-b from-[#d8c1ad] to-[#b59782] shadow-xl px-3 pt-2 pb-4 flex flex-col items-center">
+              <div class="w-full bg-[#4a4464] border border-[#d9b46c]/70 text-[#f5dfaf] text-center py-0.5 font-serif-elegant tracking-[0.22em] text-sm font-semibold shadow-sm mb-2">
+                JUNTOS HÁ
+              </div>
+
+              <div class="relative w-28 h-28 rounded-full bg-[#f9f3e3] border-[5px] border-[#c8a258] shadow-inner flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <circle cx="50" cy="50" r="46" fill="none" stroke="#b09159" stroke-width="0.8"/>
+                  <text x="50" y="16" text-anchor="middle" font-size="8" fill="#4a3a28" font-family="Cormorant Garamond, serif">XII</text>
+                  <text x="85" y="53" text-anchor="middle" font-size="8" fill="#4a3a28" font-family="Cormorant Garamond, serif">III</text>
+                  <text x="50" y="88" text-anchor="middle" font-size="8" fill="#4a3a28" font-family="Cormorant Garamond, serif">VI</text>
+                  <text x="15" y="53" text-anchor="middle" font-size="8" fill="#4a3a28" font-family="Cormorant Garamond, serif">IX</text>
+                  <line id="clockHour" x1="50" y1="50" x2="50" y2="28" stroke="#2d241c" stroke-width="3" stroke-linecap="round"/>
+                  <line id="clockMin" x1="50" y1="50" x2="50" y2="20" stroke="#2d241c" stroke-width="2" stroke-linecap="round"/>
+                  <line id="clockSec" x1="50" y1="54" x2="50" y2="16" stroke="#b83244" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="50" cy="50" r="3" fill="#2d241c"/>
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 w-full mt-3 text-center">
+                <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 rounded-full bg-[#f8f1df] border-[3px] border-[#c8a258] shadow flex items-center justify-center font-serif-elegant text-xl font-bold text-[#3d2e1e]" id="countYears">0</div>
+                  <span class="font-serif-elegant italic text-[11px] text-[#3d2e1e] mt-0.5">anos</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 rounded-full bg-[#f8f1df] border-[3px] border-[#c8a258] shadow flex items-center justify-center font-serif-elegant text-xl font-bold text-[#3d2e1e]" id="countMonths">0</div>
+                  <span class="font-serif-elegant italic text-[11px] text-[#3d2e1e] mt-0.5">meses</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 rounded-full bg-[#f8f1df] border-[3px] border-[#c8a258] shadow flex items-center justify-center font-serif-elegant text-xl font-bold text-[#3d2e1e]" id="countDays">0</div>
+                  <span class="font-serif-elegant italic text-[11px] text-[#3d2e1e] mt-0.5">dias</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full flex items-end gap-2 mt-2">
+            <div class="polaroid w-[124px] shrink-0 -rotate-3 z-20">
+              <div class="polaroid-tape pink"></div>
+              <div class="photo-slot w-full h-[96px]" data-slot="p3_1">
+                <div class="slot-placeholder"><span class="text-[8px]">Sua foto</span></div>
+              </div>
+              <p class="font-hand text-[10px] text-[#2a3958] text-center absolute bottom-1 inset-x-0">desde 05.09.2025</p>
+            </div>
+            <div class="relative bg-[#f7f2e7] border border-[#e0d6c2] shadow-lg rounded-sm p-3 flex-1 -ml-3 mb-1 rotate-1">
+              <div class="polaroid-tape pink" style="width:42px; height:12px;"></div>
+              <p class="font-hand text-[11.5px] leading-snug text-[#273a61]">
+                Um ano inteiro, tempo de aprender você de cor e de querer aprender muito mais. E o melhor é que isso aqui tá só começando. <span class="text-[#c84357]">♥</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 4: O CÉU DAQUELA NOITE (Star Map)
+           ===================================== -->
+      <section class="album-page" data-page="3" data-label="4 de 14" data-subtitle="O céu daquela noite"
+        style="background: radial-gradient(circle at 50% 38%, #162445 0%, #091021 55%, #04070f 100%);">
+        <div class="relative w-full h-full flex flex-col items-center justify-between pt-6 pb-2 px-4 text-center text-white">
+          <div class="relative w-[274px] h-[274px] flex items-center justify-center mt-2">
+            <svg viewBox="0 0 300 300" class="absolute inset-0 w-full h-full pointer-events-none z-20">
+              <circle cx="150" cy="150" r="134" fill="none" stroke="#d9b46c" stroke-width="2"/>
+              <circle cx="150" cy="150" r="127" fill="none" stroke="#d9b46c" stroke-width="0.9" opacity="0.7"/>
+              <text x="150" y="12" text-anchor="middle" fill="#f3d99c" font-size="8" font-weight="600" letter-spacing="1">NORTE</text>
+              <text x="150" y="294" text-anchor="middle" fill="#f3d99c" font-size="8" font-weight="600" letter-spacing="1">SUL</text>
+              <text x="292" y="153" text-anchor="end" fill="#f3d99c" font-size="7.5" font-weight="600">OESTE</text>
+              <text x="8" y="153" text-anchor="start" fill="#f3d99c" font-size="7.5" font-weight="600">LESTE</text>
+              <text x="58" y="52" text-anchor="middle" fill="#d9b46c" font-size="6.5">NE</text>
+              <text x="242" y="52" text-anchor="middle" fill="#d9b46c" font-size="6.5">NO</text>
+              <text x="58" y="252" text-anchor="middle" fill="#d9b46c" font-size="6.5">SE</text>
+              <text x="242" y="252" text-anchor="middle" fill="#d9b46c" font-size="6.5">SO</text>
+            </svg>
+            <canvas id="starMapCanvas" class="w-[230px] h-[230px] rounded-full border border-[#d9b46c]/50"></canvas>
+          </div>
+
+          <div class="relative z-20 -mt-2 px-2">
+            <h2 class="font-serif-elegant italic text-[28px] leading-tight text-white drop-shadow">As estrelas nos uniram</h2>
+            <p class="font-serif-elegant italic text-[11px] text-amber-100/80 mt-1">
+              Monte Alegre, PA, Brasil · 5 de setembro de 2025 às 12:00
+            </p>
+          </div>
+
+          <svg viewBox="0 0 400 72" class="w-[calc(100%+32px)] -mx-4 h-16 shrink-0" preserveAspectRatio="xMidYMax slice">
+            <path d="M0 72 L0 44 L22 44 L22 30 L42 30 L42 48 L60 48 L60 22 L84 22 L84 42 L106 42 L106 34 L126 34 L126 52 L160 52 L160 28 L186 28 L186 48 L220 48 L220 38 L244 38 L244 54 L280 54 L280 26 L306 26 L306 44 L340 44 L340 32 L370 32 L370 46 L400 46 L400 72 Z" fill="#0d1426"/>
+            <g fill="#f5d287" opacity="0.85">
+              <rect x="28" y="38" width="3" height="5"/><rect x="34" y="38" width="3" height="5"/>
+              <rect x="67" y="30" width="3" height="5"/><rect x="74" y="30" width="3" height="5"/><rect x="67" y="40" width="3" height="5"/>
+              <rect x="168" y="35" width="3" height="5"/><rect x="175" y="42" width="3" height="5"/>
+              <rect x="288" y="34" width="3" height="5"/><rect x="295" y="34" width="3" height="5"/>
+              <rect x="348" y="40" width="3" height="5"/><rect x="358" y="40" width="3" height="5"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 5: A LUA DAQUELA NOITE
+           ===================================== -->
+      <section class="album-page" data-page="4" data-label="5 de 14" data-subtitle="O céu daquela noite"
+        style="background: radial-gradient(circle at 50% 34%, #1f2e4f 0%, #0d152a 55%, #060a14 100%);">
+        <div class="relative w-full h-full flex flex-col items-center justify-between pt-5 pb-0 px-4 text-center text-white overflow-hidden">
+          <div class="flex items-center justify-center gap-3 z-10">
+            <span class="w-3.5 h-3.5 rounded-full border border-white/50 bg-transparent inline-block"></span>
+            <span class="w-4 h-4 rounded-full bg-gradient-to-r from-[#0e1528] 50% to-[#efe3c2] 50% inline-block"></span>
+            <span class="w-5 h-5 rounded-full bg-[#f5e7c3] shadow-[0_0_12px_rgba(245,231,195,0.85)] ring-2 ring-[#d94d6a]/80 inline-block"></span>
+            <span class="w-4 h-4 rounded-full bg-gradient-to-l from-[#0e1528] 50% to-[#efe3c2] 50% inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-full border border-white/50 bg-transparent inline-block"></span>
+          </div>
+
+          <div class="relative flex flex-col items-center -mt-2 z-10">
+            <div class="w-40 h-40 rounded-full relative shadow-[0_0_50px_rgba(248,233,188,0.45)]"
+              style="background: radial-gradient(circle at 38% 35%, #fff9e6 0%, #efe1be 48%, #c9b58e 85%, #8f7f63 100%);">
+              <div class="absolute w-10 h-10 rounded-full bg-[#b59f7a]/35 top-7 left-7 blur-[2px]"></div>
+              <div class="absolute w-14 h-12 rounded-full bg-[#a68f68]/28 bottom-6 right-5 blur-[3px]"></div>
+              <div class="absolute w-7 h-7 rounded-full bg-[#9c8763]/35 top-14 right-8 blur-[1.5px]"></div>
+              <div class="absolute inset-0 rounded-full shadow-[inset_-12px_-4px_14px_rgba(12,18,36,0.72)]"></div>
+            </div>
+
+            <div class="w-px h-8 bg-gradient-to-b from-[#f3d99c] to-[#d9b46c]"></div>
+            <span class="absolute top-[168px] -left-7 text-[#f3d99c] text-xs">★</span>
+            <span class="absolute top-[162px] -right-6 text-[#d94d6a] text-xs">♥</span>
+
+            <div class="w-28 h-28 rounded-full p-1.5 bg-gradient-to-br from-[#f6dfa2] via-[#c89d4e] to-[#8f6a28] shadow-[0_12px_26px_rgba(0,0,0,0.65)]">
+              <div class="photo-slot w-full h-full rounded-full border border-[#6e4f1a]" data-slot="p5_locket">
+                <div class="slot-placeholder"><span class="text-[8px]">Foto</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="z-10 mt-1">
+            <h2 class="font-serif-elegant italic text-[28px] leading-none text-white">A lua daquela noite</h2>
+            <p class="font-serif-elegant italic text-[11px] text-amber-100/80 mt-1">5 de setembro de 2025 · Gibosa crescente</p>
+            <p class="font-serif-elegant italic text-[12px] text-white/90 mt-1 leading-snug">
+              A lua estava 95% iluminada.<br/>O resto da luz vinha da gente.
+            </p>
+          </div>
+
+          <svg viewBox="0 0 400 58" class="w-[calc(100%+32px)] -mx-4 h-14 shrink-0" preserveAspectRatio="xMidYMax slice">
+            <path d="M0 58 L0 36 L30 36 L30 22 L52 10 L74 22 L74 38 L108 38 L108 26 L138 26 L138 42 L240 42 L240 30 L276 30 L276 20 L300 10 L324 20 L324 34 L360 34 L360 22 L386 22 L386 38 L400 38 L400 58 Z" fill="#0d1426"/>
+            <g fill="#f5d287" opacity="0.85">
+              <rect x="44" y="28" width="4" height="6"/><rect x="54" y="28" width="4" height="6"/>
+              <rect x="292" y="26" width="4" height="6"/><rect x="302" y="26" width="4" height="6"/>
+              <rect x="368" y="30" width="4" height="6"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 6: GUARDADOS NO CORAÇÃO (Doily)
+           ===================================== -->
+      <section class="album-page" data-page="5" data-label="6 de 14" data-subtitle="A nossa colagem"
+        style="background: linear-gradient(180deg, #6e5a61 0%, #8d787b 50%, #a58f8a 78%, #624e4b 100%);">
+        <div class="relative w-full h-full flex flex-col items-center justify-between pt-5 pb-0 px-3 overflow-hidden">
+          <h2 class="font-serif-elegant italic text-[27px] text-[#fdf4eb] drop-shadow z-10">Guardados no coração</h2>
+
+          <div class="relative w-full max-w-[330px] h-[340px] flex items-center justify-center -mt-2 z-10">
+            <svg viewBox="0 0 320 300" class="absolute inset-0 w-full h-full drop-shadow-md">
+              <path d="M160 278 C160 278 24 198 24 102 C24 46 72 22 118 22 C142 22 154 38 160 50 C166 38 178 22 202 22 C248 22 296 46 296 102 C296 198 160 278 160 278 Z"
+                fill="#efe7da" stroke="#dfd3c0" stroke-width="6" stroke-dasharray="4 4"/>
+              <path d="M160 264 C160 264 38 190 38 104 C38 56 78 36 118 36 C140 36 152 50 160 62 C168 50 180 36 202 36 C242 36 282 56 282 104 C282 190 160 264 160 264 Z"
+                fill="#f6f0e6" stroke="#d1c2ac" stroke-width="1.5" stroke-dasharray="2 3"/>
+              <g transform="translate(120,6)">
+                <ellipse cx="14" cy="18" rx="11" ry="8" fill="#4f8bc9"/>
+                <circle cx="22" cy="12" r="6" fill="#4f8bc9"/>
+                <polygon points="28,12 34,14 28,16" fill="#e6a95c"/>
+                <circle cx="24" cy="11" r="1.2" fill="#111"/>
+              </g>
+              <g transform="translate(166,6) scale(-1,1) translate(-32,0)">
+                <ellipse cx="14" cy="18" rx="11" ry="8" fill="#4f8bc9"/>
+                <circle cx="22" cy="12" r="6" fill="#4f8bc9"/>
+                <polygon points="28,12 34,14 28,16" fill="#e6a95c"/>
+                <circle cx="24" cy="11" r="1.2" fill="#111"/>
+              </g>
+              <path d="M160 44 C140 24, 118 38, 134 54 C146 58, 155 50, 160 44 Z" fill="#9c2a44"/>
+              <path d="M160 44 C180 24, 202 38, 186 54 C174 58, 165 50, 160 44 Z" fill="#9c2a44"/>
+              <circle cx="160" cy="45" r="6" fill="#b83a56"/>
+            </svg>
+
+            <div class="photo-slot absolute top-14 left-9 w-[72px] h-[54px] -rotate-6 border-2 border-white shadow bg-[#d8c8b6]" data-slot="p6_1"><div class="slot-placeholder"><span class="text-[7px]">1</span></div></div>
+            <div class="photo-slot absolute top-14 right-9 w-[72px] h-[54px] rotate-6 border-2 border-white shadow bg-[#d8c8b6]" data-slot="p6_2"><div class="slot-placeholder"><span class="text-[7px]">2</span></div></div>
+            <div class="photo-slot absolute top-[118px] left-5 w-[64px] h-[74px] rounded-full border-[3px] border-[#d9b46c] shadow" data-slot="p6_3"><div class="slot-placeholder"><span class="text-[7px]">3</span></div></div>
+            <div class="photo-slot absolute top-[118px] right-5 w-[64px] h-[74px] rounded-full border-[3px] border-[#d9b46c] shadow" data-slot="p6_4"><div class="slot-placeholder"><span class="text-[7px]">4</span></div></div>
+
+            <div class="polaroid absolute top-[92px] w-[108px] z-20" style="padding:5px 5px 22px 5px;">
+              <div class="photo-slot w-full h-[98px]" data-slot="p6_center">
+                <div class="slot-placeholder"><span class="text-[8px]">Central</span></div>
+              </div>
+              <p class="font-script text-[13px] text-[#7a3142] text-center absolute bottom-1 inset-x-0">Lara &amp; Breno</p>
+            </div>
+
+            <div class="photo-slot absolute bottom-14 left-[106px] w-[52px] h-[52px] -rotate-6 border-2 border-white shadow" data-slot="p6_5"><div class="slot-placeholder"><span class="text-[7px]">5</span></div></div>
+            <div class="photo-slot absolute bottom-14 right-[106px] w-[52px] h-[52px] rotate-6 border-2 border-white shadow" data-slot="p6_6"><div class="slot-placeholder"><span class="text-[7px]">6</span></div></div>
+          </div>
+
+          <div class="relative w-[calc(100%+24px)] -mx-3 h-28 flex items-end justify-center shrink-0">
+            <svg viewBox="0 0 380 110" class="w-full h-full" preserveAspectRatio="xMidYMax slice">
+              <ellipse cx="190" cy="86" rx="195" ry="44" fill="#d9cfc3"/>
+              <ellipse cx="190" cy="96" rx="195" ry="42" fill="#8b715c"/>
+              <g transform="translate(56,20)">
+                <path d="M8 58 L22 58 L20 26 L10 26 Z" fill="rgba(220,235,245,0.65)" stroke="#fff" stroke-width="1"/>
+                <line x1="15" y1="54" x2="15" y2="14" stroke="#4f7848" stroke-width="2"/>
+                <circle cx="15" cy="12" r="8" fill="#d44d75"/>
+                <circle cx="14" cy="11" r="4" fill="#f082a3"/>
+              </g>
+              <g transform="translate(128,40)">
+                <rect x="0" y="14" width="124" height="44" rx="3" fill="#6b442d" stroke="#4d2f1e" stroke-width="1.5"/>
+                <rect x="0" y="0" width="124" height="14" rx="2" fill="#85563b" stroke="#4d2f1e" stroke-width="1.5"/>
+                <circle cx="62" cy="24" r="10" fill="#d9b46c" stroke="#8a6829"/>
+                <path d="M62 28 c-3-3 -4-5 -4-7 a2.2 2.2 0 0 1 4-0.5 a2.2 2.2 0 0 1 4 0.5 c0 2 -1 4 -4 7z" fill="#3a2518"/>
+              </g>
+              <g transform="translate(290,46)">
+                <rect x="2" y="8" width="24" height="28" fill="#9c2a44"/>
+                <ellipse cx="14" cy="8" rx="14" ry="5" fill="#b88d64"/>
+                <ellipse cx="14" cy="36" rx="14" ry="5" fill="#8f6743"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 7: OS NOSSOS MOMENTOS (Attic)
+           ===================================== -->
+      <section class="album-page" data-page="6" data-label="7 de 14" data-subtitle="Os nossos momentos"
+        style="background: repeating-linear-gradient(90deg, #5d3f31 0px, #5d3f31 46px, #472e22 46px, #472e22 48px);">
+        <div class="relative w-full h-full flex flex-col justify-between pt-6 pb-0 px-3 overflow-hidden">
+          <h2 class="font-serif-elegant italic text-[27px] text-[#fdf4eb] text-center drop-shadow z-10">Os nossos momentos</h2>
+
+          <svg viewBox="0 0 380 44" class="absolute top-14 left-0 w-full h-11 z-10 pointer-events-none">
+            <path d="M-10 10 Q190 42 390 8" fill="none" stroke="#e6cca0" stroke-width="1.2" opacity="0.7"/>
+            <circle class="fairy-bulb" cx="35" cy="18" r="3.5" fill="#fff3b0"/>
+            <circle class="fairy-bulb" cx="95" cy="24" r="3.5" fill="#fff3b0" style="animation-delay:0.4s"/>
+            <circle class="fairy-bulb" cx="155" cy="27" r="3.5" fill="#fff3b0" style="animation-delay:0.8s"/>
+            <circle class="fairy-bulb" cx="220" cy="26" r="3.5" fill="#fff3b0" style="animation-delay:1.2s"/>
+            <circle class="fairy-bulb" cx="285" cy="22" r="3.5" fill="#fff3b0" style="animation-delay:1.6s"/>
+            <circle class="fairy-bulb" cx="345" cy="14" r="3.5" fill="#fff3b0" style="animation-delay:2s"/>
+          </svg>
+
+          <div class="relative flex justify-between items-start gap-2 mt-2 z-20 px-1">
+            <div class="polaroid w-[104px] -rotate-3" style="padding:5px 5px 16px 5px;">
+              <div class="w-2.5 h-4 bg-[#c99e63] rounded-sm absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+              <div class="photo-slot bw-filter w-full h-[88px]" data-slot="p7_1"><div class="slot-placeholder"><span class="text-[8px]">B&amp;W 1</span></div></div>
+            </div>
+            <div class="polaroid w-[104px] rotate-2 mt-3" style="padding:5px 5px 16px 5px;">
+              <div class="w-2.5 h-4 bg-[#c99e63] rounded-sm absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+              <div class="photo-slot bw-filter w-full h-[88px]" data-slot="p7_2"><div class="slot-placeholder"><span class="text-[8px]">B&amp;W 2</span></div></div>
+            </div>
+            <div class="polaroid w-[104px] -rotate-2 mt-1" style="padding:5px 5px 16px 5px;">
+              <div class="w-2.5 h-4 bg-[#c99e63] rounded-sm absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+              <div class="photo-slot bw-filter w-full h-[88px]" data-slot="p7_3"><div class="slot-placeholder"><span class="text-[8px]">B&amp;W 3</span></div></div>
+            </div>
+          </div>
+
+          <div class="polaroid w-[106px] rotate-3 self-end mr-1 my-1 z-20" style="padding:5px 5px 16px 5px;">
+            <div class="w-2.5 h-4 bg-[#c99e63] rounded-sm absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+            <div class="photo-slot w-full h-[94px]" data-slot="p7_4"><div class="slot-placeholder"><span class="text-[8px]">Foto 4</span></div></div>
+          </div>
+
+          <div class="relative w-[224px] -mt-20 mb-5 ml-1 z-20">
+            <div class="w-full h-16 bg-gradient-to-b from-[#4e212b] to-[#2c1117] border-4 border-[#a6803d] rounded-t-2xl relative shadow-inner">
+              <div class="absolute left-5 right-5 -top-8 bg-[#f7eedc] border border-[#d6c7ac] rounded-sm p-2.5 shadow-lg -rotate-1 text-center">
+                <p class="font-hand text-[14px] leading-tight text-[#253660]">
+                  Todo momento é mágico com você
+                </p>
+                <div class="flex items-center justify-center gap-2 mt-1.5 text-[#a83246] text-xs">
+                  <span>♥</span><span>♥</span>
+                </div>
+              </div>
+            </div>
+            <div class="w-full h-24 bg-gradient-to-b from-[#7a5036] to-[#4f3220] border-4 border-[#a6803d] rounded-b-lg shadow-2xl flex items-center justify-center gap-5 relative">
+              <span class="font-serif-elegant text-2xl font-bold text-[#d9b46c] drop-shadow">L</span>
+              <div class="w-10 h-14 rounded-md bg-gradient-to-b from-[#f0d084] to-[#9e7830] border border-[#5e4414] flex flex-col items-center justify-center shadow">
+                <div class="w-3 h-3 rounded-full bg-[#362214]"></div>
+                <div class="w-1.5 h-4 bg-[#362214] -mt-1"></div>
+              </div>
+              <span class="font-serif-elegant text-2xl font-bold text-[#d9b46c] drop-shadow">B</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 8: A NOSSA MÚSICA (Vinyl Player)
+           ===================================== -->
+      <section class="album-page linen-texture" data-page="7" data-label="8 de 14" data-subtitle="A nossa música"
+        style="background: linear-gradient(180deg, #752236 0%, #5c1929 60%, #420f1c 100%);">
+        <div class="relative w-full h-full flex flex-col items-center justify-between pt-6 pb-0 px-5 text-white overflow-hidden">
+          <h2 class="font-serif-elegant italic text-[28px] text-white drop-shadow">A nossa música</h2>
+
+          <div class="relative w-[278px] h-[278px] rounded-xl border border-[#f2cfd6]/45 flex items-center justify-center p-4 shadow-inner">
+            <div id="vinylDisc" class="vinyl-disc relative w-[224px] h-[224px] rounded-full flex items-center justify-center shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+              style="background: repeating-radial-gradient(circle, #181014 0px, #181014 3px, #2b1d23 4px, #140c10 6px);">
+              <div class="w-[104px] h-[104px] rounded-full bg-[#e8a2b3] p-1.5 flex items-center justify-center shadow-inner">
+                <div class="photo-slot w-full h-full rounded-full border-2 border-[#6e2437]" data-slot="p8_vinyl">
+                  <div class="slot-placeholder"><span class="text-[8px]">Capa</span></div>
+                </div>
+              </div>
+              <div class="w-2.5 h-2.5 rounded-full bg-[#4a1825] border border-[#f0cbd3] absolute z-10 pointer-events-none"></div>
+            </div>
+
+            <svg id="vinylTonearm" viewBox="0 0 120 180" class="tonearm absolute -right-2 top-3 w-24 h-40 pointer-events-none z-20">
+              <circle cx="96" cy="24" r="14" fill="#d9b46c" stroke="#7d5e24" stroke-width="2"/>
+              <circle cx="96" cy="24" r="6" fill="#5c1929"/>
+              <line x1="94" y1="36" x2="54" y2="128" stroke="#f0d084" stroke-width="5" stroke-linecap="round"/>
+              <rect x="40" y="122" width="18" height="28" rx="3" transform="rotate(24 49 136)" fill="#d9b46c"/>
+            </svg>
+          </div>
+
+          <div class="relative flex flex-col items-center -mt-3 z-20">
+            <div class="px-9 py-1.5 bg-[#963b52] border border-[#f0cfd6]/40 shadow-lg rounded-sm transform -skew-x-6">
+              <p id="vinylTrackTitle" class="font-script text-[26px] leading-none text-white skew-x-6 truncate max-w-[230px]">Aliança</p>
+            </div>
+            <p id="vinylTrackArtist" class="font-serif-elegant italic text-[15px] text-white/90 mt-1">Tribalistas</p>
+          </div>
+
+          <div class="w-full max-w-[280px] flex flex-col gap-2.5 z-20 pb-1">
+            <div class="flex items-center gap-3">
+              <button id="btnPlayVinyl" onclick="toggleVinylPlayback()" class="w-9 h-9 rounded-full bg-[#f0d084] text-[#420f1c] flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition shrink-0">
+                <svg id="vinylPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="vinylPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1">
+                <input id="vinylProgress" type="range" min="0" max="251" value="0" class="w-full accent-[#f0d084] h-1.5 rounded-lg cursor-pointer" oninput="seekVinyl(this.value)" />
+                <div class="flex justify-between text-[10px] text-amber-100/80 font-mono">
+                  <span id="vinylTimeCurrent">0:00</span>
+                  <span id="vinylTimeTotal">4:11</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="document.getElementById('globalAudioInput').click()" class="mx-auto px-5 py-2 rounded-full bg-[#f0d084] hover:bg-[#f7e2a8] text-[#420f1c] font-semibold border border-white/60 shadow-[0_6px_18px_rgba(0,0,0,0.38)] text-[11.5px] tracking-wide transition active:scale-95 flex items-center gap-1.5">
+              <span class="text-sm leading-none">♫</span> Escolher música (MP3)
+            </button>
+          </div>
+
+          <svg viewBox="0 0 400 44" class="w-[calc(100%+40px)] -mx-5 h-11 shrink-0" preserveAspectRatio="xMidYMax slice">
+            <path d="M0 44 L0 26 L30 26 L48 12 L68 26 L108 26 L132 14 L156 26 L210 26 L232 10 L256 26 L310 26 L336 12 L362 26 L400 26 L400 44 Z" fill="#3a0d18"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 9: CONTRATO DE AMOR (Parchment)
+           ===================================== -->
+      <section class="album-page" data-page="8" data-label="9 de 14" data-subtitle="As promessas"
+        style="background: linear-gradient(180deg, #4b3838 0%, #3a2b2b 100%); padding: 14px;">
+        <div class="relative w-full h-full bg-[#e8dcc5] rounded-sm shadow-2xl border-2 border-[#c2b192] px-5 pt-5 pb-4 flex flex-col justify-between text-[#2e241b] overflow-hidden">
+          <svg viewBox="0 0 120 32" class="absolute -top-2 right-6 w-28 h-8 opacity-80 pointer-events-none">
+            <path d="M10 24 Q60 4 112 8 Q78 22 24 22 Z" fill="#f9f5ee" stroke="#c2b192"/>
+            <line x1="6" y1="24" x2="108" y2="8" stroke="#856f4d" stroke-width="1.5"/>
+          </svg>
+
+          <div class="text-center border-b border-[#b8a586] pb-2">
+            <h2 class="font-serif-elegant italic text-[28px] leading-none text-[#2c2118]">Contrato de amor</h2>
+            <p class="font-serif-elegant text-[12px] leading-snug mt-2 text-[#3a2d21]">
+              Lara e Breno, juntos desde 5 de setembro de 2025, combinam o seguinte:
+            </p>
+          </div>
+
+          <div class="space-y-2.5 font-serif-elegant text-[12.5px] leading-snug my-1">
+            <p><span class="italic font-semibold text-[#852e3a]">Cláusula 1ª</span> A última batata frita será sempre dividida ao meio, sem discussão e sem recurso.</p>
+            <p><span class="italic font-semibold text-[#852e3a]">Cláusula 2ª</span> Fica garantido a ambas as partes o direito a metade do cobertor, inclusive nas madrugadas frias.</p>
+            <p><span class="italic font-semibold text-[#852e3a]">Cláusula 3ª</span> Abraço pedido deve ser entregue em até cinco segundos, sem juros nem correção.</p>
+            <p><span class="italic font-semibold text-[#852e3a]">Cláusula 4ª</span> Este contrato se renova automaticamente todos os dias, para sempre, e não admite rescisão.</p>
+          </div>
+
+          <div class="pt-1">
+            <div class="flex justify-end pr-2 -mb-1">
+              <span class="font-hand text-[12px] text-[#2a2118] flex items-center gap-1">
+                assine aqui! <span class="text-sm">⤵</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 items-end">
+              <div class="flex flex-col items-center">
+                <div class="h-11 flex items-end justify-center w-full border-b border-[#5e4d37]">
+                  <span class="font-hand text-[22px] text-[#2c4a8a] -rotate-3 leading-none pb-0.5">Lara</span>
+                </div>
+                <span class="font-serif-elegant italic text-[11px] text-[#5c4c38] mt-1">Lara</span>
+              </div>
+
+              <div class="flex flex-col items-center relative">
+                <div class="relative w-full h-11 border-b border-[#5e4d37] bg-white/30 rounded-t-sm">
+                  <canvas id="brenoSignature" class="w-full h-full"></canvas>
+                </div>
+                <div class="flex items-center justify-between w-full mt-1">
+                  <span class="font-serif-elegant italic text-[11px] text-[#5c4c38] mx-auto pl-6">Breno</span>
+                  <button onclick="clearSignature()" class="text-[9px] text-[#852e3a] underline hover:opacity-75">Limpar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 10: FECHE E JOGUE A CHAVE FORA
+           ===================================== -->
+      <section class="album-page" data-page="9" data-label="10 de 14" data-subtitle="As promessas"
+        style="background: linear-gradient(180deg, #1b284f 0%, #5c4b75 36%, #be9193 52%, #524278 64%, #251d3d 100%);">
+        <div class="relative w-full h-full flex flex-col justify-between items-center pt-5 pb-0 px-4 overflow-hidden">
+          <h2 class="font-serif-elegant italic text-[24px] text-white drop-shadow z-20 text-center">
+            Feche e jogue a chave fora
+          </h2>
+
+          <div class="absolute top-14 right-14 w-9 h-9 rounded-full shadow-[inset_-9px_-2px_0_0_#f7ebcf] opacity-90 pointer-events-none"></div>
+
+          <svg viewBox="0 0 400 180" class="absolute inset-x-0 top-20 w-full h-44 pointer-events-none" preserveAspectRatio="xMidYMid slice">
+            <path d="M0 90 L30 90 L30 68 L52 68 L52 90 L76 90 L76 58 L98 58 L98 90 L132 90 L132 48 L146 32 L160 48 L160 90 L215 90 L215 54 L232 30 L248 54 L248 90 L300 90 L300 66 L342 66 L342 90 L400 90 Z" fill="#2c2954"/>
+            <rect x="0" y="90" width="400" height="90" fill="rgba(70,56,112,0.55)"/>
+            <g fill="#f7f1f7" transform="translate(210,98)">
+              <ellipse cx="10" cy="8" rx="9" ry="5"/><path d="M16 6 Q20 -2 14 -2" fill="none" stroke="#f7f1f7" stroke-width="2.5"/>
+              <ellipse cx="32" cy="8" rx="9" ry="5"/><path d="M26 6 Q22 -2 28 -2" fill="none" stroke="#f7f1f7" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <div class="absolute left-3 top-24 bottom-0 w-10 pointer-events-none z-10">
+            <div class="w-10 h-14 bg-[#fff4c2]/85 rounded-sm border-2 border-[#20192b] shadow-[0_0_28px_rgba(255,235,160,0.85)]"></div>
+            <div class="w-2.5 h-full bg-[#1a1524] mx-auto"></div>
+          </div>
+
+          <div id="waterSplash" class="hidden absolute bottom-[188px] left-1/2 -translate-x-1/2 w-12 h-4 rounded-full border-2 border-white/80 z-20 pointer-events-none"></div>
+
+          <div class="relative w-[calc(100%+32px)] -mx-4 h-44 bg-[#1c1a30]/90 border-t-[6px] border-[#2f2c48] flex items-center justify-center z-20 mt-auto">
+            <div class="absolute inset-0 flex justify-around opacity-40 pointer-events-none">
+              <div class="w-1 h-full bg-[#0f0e1c]"></div><div class="w-1 h-full bg-[#0f0e1c]"></div>
+              <div class="w-1 h-full bg-[#0f0e1c]"></div><div class="w-1 h-full bg-[#0f0e1c]"></div>
+              <div class="w-1 h-full bg-[#0f0e1c]"></div><div class="w-1 h-full bg-[#0f0e1c]"></div>
+            </div>
+
+            <div id="heartPadlock" class="padlock-unlocked relative -mt-8 flex flex-col items-center">
+              <svg viewBox="0 0 80 56" class="padlock-shackle w-20 h-14 -mb-4 z-0">
+                <path d="M16 54 L16 32 A24 24 0 0 1 64 32 L64 54" fill="none" stroke="#c8ced6" stroke-width="10" stroke-linecap="round"/>
+              </svg>
+              <div class="relative w-32 h-28 flex items-center justify-center drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)] z-10">
+                <svg viewBox="0 0 140 124" class="w-full h-full">
+                  <defs>
+                    <linearGradient id="goldHeartGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#f7df9d"/>
+                      <stop offset="50%" stop-color="#d4ac58"/>
+                      <stop offset="100%" stop-color="#9e762c"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M70 116 C70 116 8 76 8 36 C8 14 26 4 44 4 C58 4 66 14 70 22 C74 14 82 4 96 4 C114 4 132 14 132 36 C132 76 70 116 70 116 Z"
+                    fill="url(#goldHeartGrad)" stroke="#7d5c20" stroke-width="2"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-[#45310f] pt-1">
+                  <span class="font-serif-elegant font-bold text-lg tracking-wider">L <span class="text-[#782635]">♥</span> B</span>
+                  <span class="font-serif-elegant text-[11px] font-semibold">05.09.2025</span>
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#362408] mt-1"></div>
+                  <div class="w-1 h-2.5 bg-[#362408] -mt-0.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <button id="goldenKeyBtn" onclick="throwKeyAnimation()" class="absolute right-6 top-2 flex flex-col items-center group cursor-pointer z-30">
+              <svg viewBox="0 0 80 36" class="w-16 h-8 drop-shadow-lg group-hover:scale-110 transition">
+                <circle cx="16" cy="18" r="10" fill="none" stroke="#f0cf7e" stroke-width="4"/>
+                <rect x="25" y="15.5" width="44" height="5" fill="#e6be67"/>
+                <rect x="54" y="20" width="5" height="9" fill="#d9ad52"/>
+                <rect x="63" y="20" width="5" height="11" fill="#d9ad52"/>
+                <path d="M22 14 C16 6, 12 12, 18 17 C12 22, 18 28, 22 20 Z" fill="#a82e45"/>
+              </svg>
+              <span class="font-hand text-[12px] text-amber-100 mt-1">jogue a chave!</span>
+            </button>
+
+            <div id="lockedMessage" class="hidden absolute bottom-3 inset-x-0 text-center">
+              <span class="px-4 py-1 rounded-full bg-[#f0cf7e]/20 border border-[#f0cf7e]/60 text-amber-100 font-serif-elegant italic text-sm">
+                Para sempre trancado! ♥
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 11: A NOSSA SÉRIE (Netflix Style)
+           ===================================== -->
+      <section class="album-page" data-page="10" data-label="11 de 14" data-subtitle="A nossa série"
+        style="background: #0b0b0c;">
+        <div class="relative w-full h-full flex flex-col justify-between text-white overflow-hidden">
+          <div id="seriesHeroSlot" class="photo-slot absolute inset-x-0 top-0 h-[58%] z-0" data-slot="p11_hero" title="Clique para adicionar foto de capa da série">
+            <div class="slot-placeholder pb-16 pointer-events-none">
+              <svg class="w-7 h-7 opacity-75" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V7.5A2.5 2.5 0 015.5 5h2l1.2-1.8h6.6L16.5 5h2A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5z"/><circle cx="12" cy="11.5" r="3"/></svg>
+              <span class="text-[10px] uppercase tracking-wider">Foto Principal</span>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-[#0b0b0c] pointer-events-none z-10"></div>
+          </div>
+
+          <div class="relative z-30 flex items-center justify-between px-4 pt-3 pointer-events-none">
+            <span class="text-[9px] uppercase tracking-[0.22em] text-white/70 bg-black/40 px-2 py-0.5 rounded">Capa da série</span>
+            <button type="button" onclick="openSlotPicker('p11_hero')" class="pointer-events-auto px-3 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-[10px] font-semibold tracking-wide text-amber-200 shadow flex items-center gap-1.5 transition active:scale-95" aria-label="Trocar capa da série">
+              <span>📷</span>
+              <span>Trocar capa · CAPA</span>
+            </button>
+          </div>
+
+          <div class="relative z-20 flex flex-col justify-end flex-1 px-4 pt-12 pb-3.5 pointer-events-none">
+            <div class="flex items-center gap-1.5 text-[10px] tracking-[0.28em] font-semibold uppercase text-white/95">
+              <span class="text-[#e50914] text-sm leading-none">♥</span> SÉRIE
+            </div>
+            <h2 onclick="openSlotPicker('p11_hero')" class="pointer-events-auto cursor-pointer font-serif-elegant font-bold text-[40px] leading-none tracking-tight mt-1 drop-shadow-lg w-fit" title="Toque para trocar a CAPA">
+              Lara <span class="text-[#e54b62]">&amp;</span> Breno
+            </h2>
+            <div class="flex flex-wrap items-center gap-2 text-[10.5px] mt-1.5 text-white/90">
+              <span class="text-[#46d369] font-semibold">98% relevante</span>
+              <span>2025</span>
+              <span class="px-1 py-0 bg-[#2e9c49] text-white font-bold text-[9px] rounded-sm">L</span>
+              <span>2 temporadas</span>
+              <span class="px-1 border border-white/50 text-[8.5px] rounded-sm">HD</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="px-1.5 py-0.5 bg-[#e50914] text-white font-bold text-[8.5px] rounded-sm leading-none">TOP 10</span>
+              <span class="text-[11px] font-medium text-white/95">Top 1 em romance</span>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-2 mt-2.5">
+              <button onclick="showToast('Reproduzindo a nossa história ♥')" class="flex-1 py-1.5 rounded bg-white text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-white/90 active:scale-95 transition">
+                <span>▶</span> Assistir
+              </button>
+              <button id="btnMyList" onclick="toggleMyList()" class="flex-1 py-1.5 rounded bg-white/20 backdrop-blur-sm text-white font-medium text-xs flex items-center justify-center gap-1.5 hover:bg-white/30 active:scale-95 transition">
+                <span id="myListIcon">+</span> <span id="myListText">Minha lista</span>
+              </button>
+            </div>
+            <p class="text-[10.5px] leading-snug text-white/85 mt-2.5">
+              A vida me levou por muitos caminhos, mas nenhum tão bonito quanto aquele que me trouxe até você.
+            </p>
+            <div class="pointer-events-auto mt-3 pt-2 border-t border-white/15">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold tracking-wide">Episódios</span>
+                <span class="text-[9.5px] px-2 py-0.5 rounded border border-white/25 bg-white/5 text-white/90">Temporada 2 ▾</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <div class="photo-slot w-full h-14 rounded overflow-hidden border border-white/10" data-slot="p11_ep1">
+                    <div class="slot-placeholder"><span class="text-[8px]">Ep 1</span></div>
+                  </div>
+                  <p class="text-[9.5px] font-medium mt-1 truncate">1. Episódio 1</p>
+                  <p class="text-[8.5px] text-white/55">48 min</p>
+                </div>
+                <div>
+                  <div class="photo-slot w-full h-14 rounded overflow-hidden border border-white/10" data-slot="p11_ep2">
+                    <div class="slot-placeholder"><span class="text-[8px]">Ep 2</span></div>
+                  </div>
+                  <p class="text-[9.5px] font-medium mt-1 truncate">2. Episódio 2</p>
+                  <p class="text-[8.5px] text-white/55">50 min</p>
+                </div>
+                <div>
+                  <div class="photo-slot w-full h-14 rounded overflow-hidden border border-white/10" data-slot="p11_ep3">
+                    <div class="slot-placeholder"><span class="text-[8px]">Ep 3</span></div>
+                  </div>
+                  <p class="text-[9.5px] font-medium mt-1 truncate">3. Episódio 3</p>
+                  <p class="text-[8.5px] text-white/55">52 min</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 12: A CARTA DE AMOR (Lined Letter)
+           ===================================== -->
+      <section class="album-page" data-page="11" data-label="12 de 14" data-subtitle="A carta de amor"
+        style="background: linear-gradient(160deg, #1b191c 0%, #111012 100%); padding: 14px;">
+        <div class="relative w-full h-full rounded-sm shadow-2xl px-4 pt-5 pb-4 flex flex-col justify-between overflow-hidden"
+          style="background: #f5eedf; background-image: repeating-linear-gradient(180deg, transparent 0px, transparent 22px, rgba(168,154,132,0.32) 23px);">
+          <div class="polaroid absolute top-2 right-2 w-[108px] rotate-3 z-20" style="padding:4px 4px 16px 4px;">
+            <div class="polaroid-tape" style="width:38px; height:12px;"></div>
+            <div class="photo-slot w-full h-[84px]" data-slot="p13_photo"><div class="slot-placeholder"><span class="text-[8px]">Foto</span></div></div>
+            <p class="font-hand text-[10px] text-[#22345d] text-center absolute bottom-0.5 inset-x-0">meu amor ♡</p>
+          </div>
+
+          <div class="relative z-10 pr-24">
+            <p class="font-hand text-[10px] text-[#3f5075]">desde 5 de setembro de 2025</p>
+            <h2 class="font-hand text-[28px] font-bold text-[#1f3b7d] leading-tight mt-0.5">Para Breno,</h2>
+            <div class="h-0.5 w-36 bg-[#c74258] rounded-full"></div>
+          </div>
+
+          <div class="relative z-10 font-hand text-[13.5px] leading-[23px] text-[#233f7d] mt-1 flex-1 pr-1">
+            <p>
+              A vida me levou<br/>
+              por muitos caminhos,<br/>
+              mas nenhum tão bonito quanto<br/>
+              aquele que me trouxe até você. Se eu<br/>
+              pudesse voltar no tempo, escolheria<br/>
+              te encontrar novamente e, quem<br/>
+              sabe assim, aceitaria namorar você<br/>
+              desde a primeira vez que me pediu.
+            </p>
+          </div>
+
+          <div class="relative z-10 flex items-end justify-between pt-1">
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 110 54" class="w-24 h-12">
+                <text x="55" y="10" text-anchor="middle" fill="#c74258" font-size="9">♥</text>
+                <ellipse cx="36" cy="34" rx="14" ry="9" fill="#fdfbf7" stroke="#d5cab8"/>
+                <circle cx="46" cy="24" r="6" fill="#fdfbf7" stroke="#d5cab8"/>
+                <polygon points="51,24 56,26 51,28" fill="#d9a15b"/>
+                <ellipse cx="74" cy="34" rx="14" ry="9" fill="#fdfbf7" stroke="#d5cab8"/>
+                <circle cx="64" cy="24" r="6" fill="#fdfbf7" stroke="#d5cab8"/>
+                <polygon points="59,24 54,26 59,28" fill="#d9a15b"/>
+                <line x1="12" y1="45" x2="98" y2="45" stroke="#8f7254" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="font-hand text-[11px] text-[#233f7d]">L <span class="text-[#c74258]">♥</span> B</span>
+            </div>
+            <div class="text-right">
+              <p class="font-hand text-[13px] text-[#233f7d] leading-none">com amor,</p>
+              <p class="font-hand text-[32px] font-bold text-[#1f3b7d] leading-none">Lara<span class="text-[#d44462] text-2xl">♥</span></p>
+              <p class="font-hand text-[10.5px] text-[#3a528a] mt-1">P.S. eu te amo <span class="text-[#d44462]">♥</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 13: O NOSSO RETRATO (Easel)
+           ===================================== -->
+      <section class="album-page" data-page="12" data-label="13 de 14" data-subtitle="O nosso retrato"
+        style="background: repeating-linear-gradient(90deg, #9c7a74 0px, #9c7a74 28px, #8c6a64 28px, #8c6a64 56px);">
+        <div class="relative w-full h-full flex flex-col justify-between items-center pt-6 pb-0 px-4 overflow-hidden">
+          <div class="absolute top-14 -right-4 w-24 h-56 rounded-t-full border-4 border-[#573c32] bg-gradient-to-b from-[#6e7e99] to-[#d9c3b8] opacity-75 pointer-events-none"></div>
+          <div class="absolute top-12 right-0 w-10 h-60 bg-gradient-to-l from-[#6b1e2e] to-[#8f2e42] rounded-bl-3xl opacity-90 pointer-events-none"></div>
+
+          <h2 class="font-serif-elegant italic text-[28px] text-[#fdf6f0] drop-shadow z-10">O nosso retrato</h2>
+
+          <div class="relative z-20 flex flex-col items-center mt-1">
+            <div class="w-[218px] h-[256px] p-3 bg-gradient-to-br from-[#e6c470] via-[#b8903b] to-[#805e1e] rounded-sm shadow-[0_18px_36px_rgba(0,0,0,0.55)] border-2 border-[#f3d99c]/70 relative">
+              <div class="photo-slot w-full h-full bg-[#382d2d] border border-[#5c4316]" data-slot="p15_portrait" title="Clique para enviar o retrato">
+                <div class="slot-placeholder">
+                  <span class="text-[10px] uppercase tracking-wider">Nosso Retrato</span>
+                </div>
+              </div>
+              <span class="font-script text-sm text-white/90 absolute bottom-4 right-5 z-20 pointer-events-none drop-shadow">L &amp; B</span>
+            </div>
+            <svg viewBox="0 0 220 96" class="w-[218px] h-24 -mt-1">
+              <line x1="62" y1="0" x2="36" y2="96" stroke="#855e3b" stroke-width="11" stroke-linecap="round"/>
+              <line x1="158" y1="0" x2="184" y2="96" stroke="#855e3b" stroke-width="11" stroke-linecap="round"/>
+              <line x1="110" y1="0" x2="110" y2="86" stroke="#6b492c" stroke-width="9"/>
+              <line x1="48" y1="54" x2="172" y2="54" stroke="#755233" stroke-width="8"/>
+            </svg>
+          </div>
+
+          <div class="w-[calc(100%+32px)] -mx-4 h-16 bg-gradient-to-b from-[#6e1a2a] to-[#4a101b] border-t-4 border-[#d9b46c]/60 flex items-center justify-center shrink-0">
+            <div class="w-40 h-8 rounded-full border-2 border-[#d9b46c]/45"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PAGE 14: CONTRACAPA (Fim)
+           ===================================== -->
+      <section class="album-page linen-texture" data-page="13" data-label="Fim" data-subtitle="álbum do casal"
+        style="background: linear-gradient(180deg, #5d7eb5 0%, #6f91c6 50%, #8aa8d9 100%);">
+        <div class="relative w-full h-full flex flex-col items-center justify-between py-9 px-6 text-center text-white">
+          <p class="text-[9.5px] tracking-[0.28em] uppercase text-white/95 font-medium">
+            E viveram felizes para sempre
+          </p>
+
+          <div class="flex flex-col items-center">
+            <svg viewBox="0 0 180 185" class="w-44 h-44 drop-shadow-lg">
+              <ellipse cx="90" cy="172" rx="68" ry="10" fill="#eef4ff"/>
+              <polygon points="90,22 60,64 120,64" fill="#1e5e3d"/>
+              <polygon points="90,50 48,104 132,104" fill="#195234"/>
+              <polygon points="90,82 34,148 146,148" fill="#14452b"/>
+              <rect x="82" y="148" width="16" height="22" fill="#5e3a24"/>
+              <polygon points="90,4 94,16 107,16 96,23 100,35 90,27 80,35 84,23 73,16 86,16" fill="#f5d273"/>
+              <g>
+                <circle cx="80" cy="54" r="4" fill="#e04f5f"/><circle cx="102" cy="60" r="3.5" fill="#f5d273"/>
+                <circle cx="72" cy="92" r="4.5" fill="#5ea8e6"/><circle cx="108" cy="88" r="4" fill="#e04f5f"/>
+                <circle cx="62" cy="128" r="4.5" fill="#f5d273"/><circle cx="94" cy="120" r="4" fill="#e04f5f"/>
+                <circle cx="118" cy="134" r="4.5" fill="#5ea8e6"/>
+              </g>
+              <rect x="48" y="152" width="22" height="18" fill="#c93b4b"/><rect x="57" y="152" width="4" height="18" fill="#f5d273"/>
+              <rect x="110" y="154" width="20" height="16" fill="#2b6e49"/><rect x="118" y="154" width="4" height="16" fill="#e04f5f"/>
+            </svg>
+          </div>
+
+          <div class="space-y-3">
+            <p class="font-serif-elegant italic text-[17px] leading-snug text-[#1c2f54]">
+              A melhor parte da nossa história<br/>ainda nem aconteceu.
+            </p>
+            <h2 class="font-script text-[38px] leading-none text-[#1c2f54]">Lara &amp; Breno</h2>
+            <p class="text-[8.5px] tracking-[0.28em] uppercase text-white/90 font-semibold pt-1">Feito com amor</p>
+          </div>
+
+          <div class="w-16 h-16 rounded-full border-2 border-[#d9b46c] bg-[#4a6a9e]/60 flex items-center justify-center shadow-inner">
+            <span class="font-script text-lg text-[#f7e2a8]">L&amp;B</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============================
+       BOTTOM NAVIGATION BAR
+       ============================ -->
+  <footer class="w-full max-w-md mx-auto px-5 py-3.5 flex items-center justify-between z-30 shrink-0">
+    <button id="btnPrev" onclick="prevPage()" class="p-2.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:pointer-events-none transition active:scale-95" aria-label="Página anterior">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+    </button>
+
+    <div id="pageIndicator" class="text-sm font-medium tracking-wide text-white/95 min-w-[74px] text-center">
+      Capa
+    </div>
+
+    <div class="flex items-center gap-1">
+      <button id="btnNext" onclick="nextPage()" class="p-2.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:pointer-events-none transition active:scale-95" aria-label="Próxima página">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </button>
+
+      <button id="btnAmbientSound" onclick="toggleAmbientMusic()" class="p-2.5 rounded-full text-white/75 hover:text-amber-200 hover:bg-white/10 transition active:scale-95" aria-label="Ativar/Desativar música ambiente" title="Música ambiente">
+        <svg id="soundOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+        </svg>
+        <svg id="soundOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ============================
+       JAVASCRIPT LOGIC
+       ============================ -->
+  <script>
+    const pages = Array.from(document.querySelectorAll('.album-page'));
+    const totalPages = pages.length;
+    let currentPage = 0;
+
+    const pageIndicator = document.getElementById('pageIndicator');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    function updateNavigation() {
+      pages.forEach((p, idx) => {
+        p.classList.remove('active', 'prev-out');
+        if (idx === currentPage) {
+          p.classList.add('active');
+        } else if (idx < currentPage) {
+          p.classList.add('prev-out');
+        }
+      });
+
+      const activeEl = pages[currentPage];
+      pageIndicator.textContent = activeEl.dataset.label || `${currentPage + 1} de ${totalPages}`;
+      headerSubtitle.textContent = activeEl.dataset.subtitle || 'álbum do casal';
+
+      btnPrev.disabled = currentPage === 0;
+      btnNext.disabled = currentPage === totalPages - 1;
+
+      if (currentPage === 8) resizeSignatureCanvas();
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= totalPages) return;
+      currentPage = index;
+      updateNavigation();
+    }
+
+    function nextPage() {
+      if (currentPage < totalPages - 1) goToPage(currentPage + 1);
+    }
+
+    function prevPage() {
+      if (currentPage > 0) goToPage(currentPage - 1);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const touchStage = document.getElementById('touchStage');
+
+    touchStage.addEventListener('touchstart', (e) => {
+      if (e.target.id === 'brenoSignature' || e.target.id === 'vinylProgress') return;
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    touchStage.addEventListener('touchend', (e) => {
+      if (e.target.id === 'brenoSignature' || e.target.id === 'vinylProgress') return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    const globalPhotoInput = document.getElementById('globalPhotoInput');
+    let activeSlotElement = null;
+
+    // Fotos ficam guardadas no IndexedDB deste dispositivo/navegador.
+    // Ao exportar pelo botão "Salvar Álbum", as imagens também são incorporadas ao HTML.
+    const PHOTO_DB_NAME = 'lara-breno-album';
+    const PHOTO_STORE_NAME = 'photos';
+    const photoDBReady = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('Armazenamento local não disponível'));
+        return;
+      }
+      const request = indexedDB.open(PHOTO_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(PHOTO_STORE_NAME)) {
+          db.createObjectStore(PHOTO_STORE_NAME, { keyPath: 'slot' });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Falha ao abrir armazenamento'));
+    });
+
+    async function savePhotoToDevice(slotName, dataUrl) {
+      try {
+        const db = await photoDBReady;
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).put({ slot: slotName, dataUrl });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Salvamento cancelado'));
+        });
+        showToast('Foto salva neste dispositivo ♥');
+      } catch (err) {
+        showToast('Foto adicionada. Use “Salvar Álbum” para guardar uma cópia ♥');
+      }
+    }
+
+    async function restoreSavedPhotos() {
+      try {
+        const db = await photoDBReady;
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readonly');
+          const request = tx.objectStore(PHOTO_STORE_NAME).getAll();
+          request.onsuccess = () => resolve(request.result || []);
+          request.onerror = () => reject(request.error);
+        });
+        saved.forEach(({ slot, dataUrl }) => {
+          const el = document.querySelector(`.photo-slot[data-slot="${slot}"]`);
+          if (!el || !dataUrl) return;
+          let img = el.querySelector('img.uploaded-photo');
+          if (!img) {
+            img = document.createElement('img');
+            img.className = 'uploaded-photo';
+            el.appendChild(img);
+          }
+          img.src = dataUrl;
+          el.classList.add('has-photo');
+        });
+      } catch (err) {
+        // O álbum continua utilizável mesmo em navegadores sem IndexedDB.
+      }
+    }
+
+    function openSlotPicker(slotName) {
+      const slot = document.querySelector(`.photo-slot[data-slot="${slotName}"]`);
+      if (!slot) return;
+      activeSlotElement = slot;
+      globalPhotoInput.value = '';
+      globalPhotoInput.click();
+    }
+
+    document.querySelectorAll('.photo-slot').forEach((slot) => {
+      slot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeSlotElement = slot;
+        globalPhotoInput.value = '';
+        globalPhotoInput.click();
+      });
+    });
+
+    globalPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !activeSlotElement) return;
+      const targetSlot = activeSlotElement;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        let img = targetSlot.querySelector('img.uploaded-photo');
+        if (!img) {
+          img = document.createElement('img');
+          img.className = 'uploaded-photo';
+          targetSlot.appendChild(img);
+        }
+        img.src = ev.target.result;
+        targetSlot.classList.add('has-photo');
+        savePhotoToDevice(targetSlot.dataset.slot, ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-anim');
+      void el.offsetWidth;
+      el.classList.add('toast-anim');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function initSnow() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+
+      function resize() {
+        canvas.width = canvas.offsetWidth || 380;
+        canvas.height = canvas.offsetHeight || 620;
+        flakes = Array.from({ length: 48 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.2 + 0.8,
+          s: Math.random() * 0.65 + 0.25,
+          d: Math.random() * 0.5 - 0.25
+        }));
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        flakes.forEach((f) => {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          f.y += f.s;
+          f.x += f.d;
+          if (f.y > canvas.height) {
+            f.y = -4;
+            f.x = Math.random() * canvas.width;
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function updateElapsedCounter() {
+      const start = new Date(2025, 8, 5, 0, 0, 0);
+      const now = new Date();
+
+      const sec = now.getSeconds();
+      const min = now.getMinutes();
+      const hr = now.getHours() % 12;
+
+      document.getElementById('clockSec').setAttribute('transform', `rotate(${sec * 6} 50 50)`);
+      document.getElementById('clockMin').setAttribute('transform', `rotate(${min * 6 + sec * 0.1} 50 50)`);
+      document.getElementById('clockHour').setAttribute('transform', `rotate(${hr * 30 + min * 0.5} 50 50)`);
+
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      let days = now.getDate() - start.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      document.getElementById('countYears').textContent = Math.max(0, years);
+      document.getElementById('countMonths').textContent = Math.max(0, months);
+      document.getElementById('countDays').textContent = Math.max(0, days);
+    }
+
+    function initStarMap() {
+      const canvas = document.getElementById('starMapCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 230;
+      canvas.height = 230;
+
+      const stars = Array.from({ length: 110 }, () => ({
+        x: Math.random() * 230,
+        y: Math.random() * 230,
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      const constellation = [
+        [60, 70], [92, 62], [116, 88], [148, 72], [174, 110],
+        [142, 134], [114, 128], [84, 152], [68, 122]
+      ];
+
+      function draw(t) {
+        ctx.clearRect(0, 0, 230, 230);
+        const g = ctx.createRadialGradient(115, 115, 10, 115, 115, 115);
+        g.addColorStop(0, '#1d2d52');
+        g.addColorStop(1, '#070d1c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 230, 230);
+
+        ctx.strokeStyle = 'rgba(243, 217, 156, 0.35)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        constellation.forEach(([x, y], i) => {
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        constellation.forEach(([x, y]) => {
+          ctx.fillStyle = '#fff9e6';
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        stars.forEach((s) => {
+          const alpha = 0.4 + 0.55 * Math.sin(t * 0.002 + s.phase);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    let vinylPlaying = false;
+    let vinylTimer = null;
+    let vinylSeconds = 0;
+    let customAudioLoaded = false;
+
+    const globalAudioInput = document.getElementById('globalAudioInput');
+    const customAudioPlayer = document.getElementById('customAudioPlayer');
+    const vinylTimeTotal = document.getElementById('vinylTimeTotal');
+    const vinylTrackTitle = document.getElementById('vinylTrackTitle');
+    const vinylTrackArtist = document.getElementById('vinylTrackArtist');
+
+    function syncSoundIcons(isPlaying) {
+      document.getElementById('soundOffIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !isPlaying);
+    }
+
+    function setVinylVisualState(isPlaying) {
+      document.getElementById('vinylDisc').classList.toggle('playing', isPlaying);
+      document.getElementById('vinylTonearm').classList.toggle('playing', isPlaying);
+      document.getElementById('vinylPlayIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('vinylPauseIcon').classList.toggle('hidden', !isPlaying);
+    }
+
+    globalAudioInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const audioUrl = URL.createObjectURL(file);
+      customAudioPlayer.src = audioUrl;
+      customAudioLoaded = true;
+
+      const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      vinylTrackTitle.textContent = cleanName || 'Nossa música';
+      vinylTrackArtist.textContent = 'Música selecionada';
+
+      if (ambientPlaying) {
+        ambientPlaying = false;
+        clearInterval(ambientInterval);
+      }
+      clearInterval(vinylTimer);
+
+      vinylPlaying = true;
+      setVinylVisualState(true);
+      syncSoundIcons(true);
+      customAudioPlayer.play().then(() => {
+        showToast('Tocando: ' + (cleanName || 'sua música') + ' ♥');
+      }).catch(() => {
+        vinylPlaying = false;
+        setVinylVisualState(false);
+        syncSoundIcons(false);
+        showToast('Música carregada! Aperte o play ♥');
+      });
+    });
+
+    customAudioPlayer.addEventListener('loadedmetadata', () => {
+      const dur = Math.floor(customAudioPlayer.duration || 0);
+      document.getElementById('vinylProgress').max = dur || 251;
+      vinylTimeTotal.textContent = formatTime(dur);
+    });
+
+    customAudioPlayer.addEventListener('timeupdate', () => {
+      if (!customAudioLoaded) return;
+      vinylSeconds = Math.floor(customAudioPlayer.currentTime);
+      document.getElementById('vinylProgress').value = vinylSeconds;
+      document.getElementById('vinylTimeCurrent').textContent = formatTime(vinylSeconds);
+    });
+
+    customAudioPlayer.addEventListener('ended', () => {
+      if (vinylPlaying) toggleVinylPlayback();
+    });
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function toggleVinylPlayback() {
+      vinylPlaying = !vinylPlaying;
+      setVinylVisualState(vinylPlaying);
+
+      if (vinylPlaying) {
+        if (customAudioLoaded) {
+          if (ambientPlaying) {
+            ambientPlaying = false;
+            clearInterval(ambientInterval);
+          }
+          syncSoundIcons(true);
+          customAudioPlayer.play().catch(() => {
+            vinylPlaying = false;
+            setVinylVisualState(false);
+            syncSoundIcons(false);
+            showToast('Toque novamente para reproduzir');
+          });
+        } else {
+          if (!ambientPlaying) toggleAmbientMusic();
+          vinylTimer = setInterval(() => {
+            vinylSeconds = Math.min(251, vinylSeconds + 1);
+            document.getElementById('vinylProgress').value = vinylSeconds;
+            document.getElementById('vinylTimeCurrent').textContent = formatTime(vinylSeconds);
+            if (vinylSeconds >= 251) {
+              vinylSeconds = 0;
+              toggleVinylPlayback();
+            }
+          }, 1000);
+        }
+      } else {
+        if (customAudioLoaded) {
+          customAudioPlayer.pause();
+          syncSoundIcons(false);
+        } else if (ambientPlaying) {
+          toggleAmbientMusic();
+        }
+        clearInterval(vinylTimer);
+      }
+    }
+
+    function seekVinyl(val) {
+      vinylSeconds = parseInt(val, 10) || 0;
+      document.getElementById('vinylTimeCurrent').textContent = formatTime(vinylSeconds);
+      if (customAudioLoaded) customAudioPlayer.currentTime = vinylSeconds;
+    }
+
+    let audioCtx = null;
+    let ambientInterval = null;
+    let ambientPlaying = false;
+    const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 493.88, 587.33];
+    let noteIdx = 0;
+
+    function playGentleNote(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.9);
+    }
+
+    function toggleAmbientMusic() {
+      if (customAudioLoaded) {
+        toggleVinylPlayback();
+        return;
+      }
+
+      ambientPlaying = !ambientPlaying;
+      syncSoundIcons(ambientPlaying);
+
+      if (ambientPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playGentleNote(melodyNotes[noteIdx]);
+        noteIdx = (noteIdx + 1) % melodyNotes.length;
+        ambientInterval = setInterval(() => {
+          playGentleNote(melodyNotes[noteIdx]);
+          noteIdx = (noteIdx + 1) % melodyNotes.length;
+        }, 1250);
+      } else {
+        clearInterval(ambientInterval);
+      }
+    }
+
+    const sigCanvas = document.getElementById('brenoSignature');
+    const sigCtx = sigCanvas.getContext('2d');
+    let drawing = false;
+
+    function resizeSignatureCanvas() {
+      const rect = sigCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      sigCanvas.width = rect.width;
+      sigCanvas.height = rect.height;
+      sigCtx.strokeStyle = '#243c70';
+      sigCtx.lineWidth = 2;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+    }
+
+    function getPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    sigCanvas.addEventListener('mousedown', (e) => {
+      drawing = true;
+      const p = getPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    });
+    sigCanvas.addEventListener('mousemove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    });
+    window.addEventListener('mouseup', () => drawing = false);
+
+    sigCanvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      drawing = true;
+      const p = getPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    }, { passive: false });
+    sigCanvas.addEventListener('touchmove', (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    }, { passive: false });
+    sigCanvas.addEventListener('touchend', () => drawing = false);
+
+    function clearSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+
+    function saveAlbumSnapshot() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+
+        const origSlots = document.querySelectorAll('.photo-slot');
+        const cloneSlots = clone.querySelectorAll('.photo-slot');
+        origSlots.forEach((slot, idx) => {
+          const origImg = slot.querySelector('img.uploaded-photo');
+          const cloneSlot = cloneSlots[idx];
+          if (!cloneSlot) return;
+          let cloneImg = cloneSlot.querySelector('img.uploaded-photo');
+          if (origImg && origImg.src) {
+            if (!cloneImg) {
+              cloneImg = clone.ownerDocument.createElement('img');
+              cloneImg.className = 'uploaded-photo';
+              cloneSlot.appendChild(cloneImg);
+            }
+            cloneImg.setAttribute('src', origImg.src);
+            cloneSlot.classList.add('has-photo');
+          }
+        });
+
+        const origSig = document.getElementById('brenoSignature');
+        const cloneSig = clone.getElementById('brenoSignature');
+        if (origSig && cloneSig && origSig.width > 0 && origSig.height > 0) {
+          cloneSig.setAttribute('width', origSig.width);
+          cloneSig.setAttribute('height', origSig.height);
+          const dataUrl = origSig.toDataURL('image/png');
+          const inlineScript = clone.ownerDocument.createElement('script');
+          inlineScript.textContent = `window.addEventListener('load',function(){var c=document.getElementById('brenoSignature');if(!c)return;var i=new Image();i.onload=function(){c.getContext('2d').drawImage(i,0,0);};i.src='${dataUrl}';});`;
+          clone.body.appendChild(inlineScript);
+        }
+
+        const origPadlock = document.getElementById('heartPadlock');
+        const clonePadlock = clone.getElementById('heartPadlock');
+        if (origPadlock && clonePadlock && !origPadlock.classList.contains('padlock-unlocked')) {
+          clonePadlock.classList.remove('padlock-unlocked');
+          const cloneMsg = clone.getElementById('lockedMessage');
+          if (cloneMsg) cloneMsg.classList.remove('hidden');
+        }
+
+        const cloneListIcon = clone.getElementById('myListIcon');
+        const cloneListText = clone.getElementById('myListText');
+        if (cloneListIcon && cloneListText) {
+          cloneListIcon.textContent = inMyList ? '✓' : '+';
+          cloneListText.textContent = inMyList ? 'Na lista' : 'Minha lista';
+        }
+        const cloneTitle = clone.getElementById('vinylTrackTitle');
+        const cloneArtist = clone.getElementById('vinylTrackArtist');
+        if (cloneTitle) cloneTitle.textContent = vinylTrackTitle.textContent;
+        if (cloneArtist) cloneArtist.textContent = vinylTrackArtist.textContent;
+
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'album.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showToast(customAudioLoaded
+          ? 'Salvo! Envie o MP3 junto para tocar ♥'
+          : 'Álbum salvo como HTML ♥');
+      } catch (err) {
+        showToast('Não foi possível salvar aqui');
+      }
+    }
+
+    let keyThrown = false;
+    function throwKeyAnimation() {
+      if (keyThrown) return;
+      keyThrown = true;
+      const keyBtn = document.getElementById('goldenKeyBtn');
+      const padlock = document.getElementById('heartPadlock');
+      const splash = document.getElementById('waterSplash');
+      const lockedMsg = document.getElementById('lockedMessage');
+
+      padlock.classList.remove('padlock-unlocked');
+      keyBtn.classList.add('key-throwing');
+
+      setTimeout(() => {
+        splash.classList.remove('hidden');
+        splash.classList.add('splash-effect');
+        lockedMsg.classList.remove('hidden');
+        showToast('Para sempre trancado! ♥');
+      }, 900);
+    }
+
+    let inMyList = false;
+    function toggleMyList() {
+      inMyList = !inMyList;
+      document.getElementById('myListIcon').textContent = inMyList ? '✓' : '+';
+      document.getElementById('myListText').textContent = inMyList ? 'Na lista' : 'Minha lista';
+      showToast(inMyList ? 'Adicionado à sua lista ♥' : 'Removido da lista');
+    }
+
+    window.addEventListener('load', () => {
+      restoreSavedPhotos();
+      updateNavigation();
+      initSnow();
+      initStarMap();
+      updateElapsedCounter();
+      setInterval(updateElapsedCounter, 1000);
+    });
+  </script>
+</body>
+</html>
